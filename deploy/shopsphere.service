@@ -1,0 +1,15 @@
+[Unit]
+Description=ShopSphere Flask application
+After=network.target
+
+[Service]
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/home/ec2-user/shop_sphere
+EnvironmentFile=/etc/shopsphere.env
+ExecStart=/home/ec2-user/shop_sphere/.venv/bin/gunicorn --workers 2 --bind 0.0.0.0:5000 app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

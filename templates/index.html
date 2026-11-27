@@ -13,10 +13,18 @@
         <a class="navbar-brand fw-bold" href="/">🛍️ ShopSphere</a>
         <div>
             <a href="/" class="nav-link d-inline text-white me-3">Home</a>
-            <a href="/cart" class="btn btn-warning">Cart 🛒</a>
+            <a href="{{ url_for('cart') }}" class="btn btn-warning">Cart 🛒 ({{ cart_count }})</a>
         </div>
     </div>
 </nav>
+<div class="container mt-3">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
 <header class="hero text-center">
     <div class="container">
         <h1>Welcome to ShopSphere</h1>
@@ -35,7 +43,9 @@
                     <span class="badge bg-secondary">{{ product.category }}</span>
                     <h5 class="card-title mt-3">{{ product.name }}</h5>
                     <h4 class="text-primary">₹{{ product.price }}</h4>
-                    <a href="/add/{{ product.id }}" class="btn btn-dark w-100">Add to Cart</a>
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post">
+                        <button class="btn btn-dark w-100" type="submit">Add to Cart</button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -45,6 +55,6 @@
 <footer class="bg-dark text-white text-center p-3">
     <p class="mb-0">© 2026 ShopSphere | Powered by AWS Cloud</p>
 </footer>
-</body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

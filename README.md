@@ -1,6 +1,6 @@
 # 🛍️ ShopSphere – Online Shopping Website
 
-**ShopSphere** is a simple and user-friendly e-commerce website developed using Python Flask and deployed on Amazon Web Services (AWS). It allows users to browse products, add items to a shopping cart, and complete a demo checkout process.
+**ShopSphere** is a demo e-commerce website built with Python Flask. Users can browse products, add items to a session-based shopping cart, and complete a demo checkout. Checkout does not process payments or persist orders.
 
 The project demonstrates how cloud computing services can be used to host and manage a web application.
 
@@ -8,9 +8,7 @@ The project demonstrates how cloud computing services can be used to host and ma
 
 **Project Name:** ShopSphere – Online Shopping Website
 
-**Live URL:** http://3.110.49.164:5000
-
-> Note: The website is hosted on an AWS EC2 instance. The link is accessible only while the EC2 instance and Flask application are running.
+The previous EC2 URL, `http://3.110.49.164:5000`, is currently unavailable. Follow the deployment steps below and replace it with the instance's current public IP after the service is running.
 
 ## ✨ Features
 
@@ -60,17 +58,18 @@ Used the default VPC with configured subnets, route table, and Internet Gateway 
 ShopSphere/
 │
 ├── app.py
-│
+├── requirements.txt
+├── deploy/
+│   └── shopsphere.service
 ├── templates/
 │   ├── index.html
 │   ├── cart.html
 │   └── success.html
-│
 ├── static/
 │   └── css/
 │       └── style.css
-│
-└── venv/
+└── tests/
+    └── test_app.py
 ```
 
 ## ⚙️ How to Run the Project Locally
@@ -78,37 +77,37 @@ ShopSphere/
 ### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/palakpathak83/shop_sphere.git
 ```
 
 ### Step 2: Open the Project Folder
 
 ```bash
-cd ShopSphere
+cd shop_sphere
 ```
 
 ### Step 3: Create a Virtual Environment
 
 ```bash
-python -m venv venv
+python -m venv .venv
 ```
 
 ### Step 4: Activate the Virtual Environment
 
 **Windows:**
 ```bash
-venv\Scripts\activate
+.venv\Scripts\activate
 ```
 
 **Linux / macOS:**
 ```bash
-source venv/bin/activate
+source .venv/bin/activate
 ```
 
 ### Step 5: Install Flask
 
 ```bash
-pip install flask
+pip install -r requirements.txt
 ```
 
 ### Step 6: Run the Application
@@ -116,6 +115,20 @@ pip install flask
 ```bash
 python app.py
 ```
+
+The app listens on `0.0.0.0:5000`. Set a session secret before starting it:
+
+**Windows PowerShell:**
+```powershell
+$env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+```
+
+**Linux / macOS:**
+```bash
+export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+```
+
+Run the tests with `python -m unittest discover -s tests`.
 
 ### Step 7: Open in Browser
 
@@ -127,21 +140,33 @@ http://127.0.0.1:5000
 
 ## 🚀 Deployment on AWS
 
-The ShopSphere application was deployed using Amazon EC2.
+The previously published EC2 instance is not currently reachable. To deploy this version on an Amazon Linux EC2 instance:
 
-Deployment steps:
+1. Install Git, Python 3, and pip on the instance, then clone this repository to `/home/ec2-user/shop_sphere`.
+2. From the repository directory, create an environment and install dependencies:
 
-1. Created an EC2 instance using Amazon Linux 2023.
-2. Configured the required security group rules.
-3. Connected to the EC2 instance.
-4. Installed Python and configured the Flask environment.
-5. Uploaded and configured the project files.
-6. Started the Flask application on port 5000.
-7. Created an S3 bucket for cloud storage.
-8. Created and attached an IAM role to the EC2 instance.
-9. Verified EC2 access to the S3 bucket.
-10. Configured a CloudWatch CPU utilization alarm.
-11. Verified the default VPC networking and Internet Gateway route.
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+
+3. Create a persistent session secret in a root-readable environment file:
+
+   ```bash
+   sudo sh -c 'printf "SECRET_KEY=%s\n" "$(openssl rand -hex 32)" > /etc/shopsphere.env'
+   sudo chmod 600 /etc/shopsphere.env
+   ```
+
+4. Install and start the systemd service:
+
+   ```bash
+   sudo cp deploy/shopsphere.service /etc/systemd/system/shopsphere.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now shopsphere
+   sudo systemctl status shopsphere
+   ```
+
+5. Allow inbound TCP port `5000` in the EC2 security group, then check `http://<EC2-public-IP>:5000/healthz`. The application is a demo and does not process payments. Use HTTPS through a reverse proxy before handling real customer data.
 
 ## 📌 Future Improvements
 
