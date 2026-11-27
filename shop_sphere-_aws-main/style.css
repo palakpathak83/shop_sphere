@@ -1,0 +1,50 @@
+body {
+    background-color: #f5f7fb;
+    font-family: Arial, sans-serif;
+}
+
+.navbar-brand {
+    font-size: 25px;
+}
+
+.hero {
+    background: linear-gradient(135deg, #172554, #2563eb);
+    color: white;
+    padding: 85px 20px;
+}
+
+.hero h1 {
+    font-size: 45px;
+    font-weight: bold;
+}
+
+.hero p {
+    font-size: 19px;
+    margin: 20px 0;
+}
+
+.product-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+}
+
+.product-emoji {
+    background: #e8efff;
+    font-size: 75px;
+    padding: 30px;
+}
+
+.card-title {
+    font-weight: bold;
+}
+
+footer {
+    margin-top: 30px;
+}
